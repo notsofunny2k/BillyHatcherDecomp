@@ -557,7 +557,9 @@ static void bp_write(uint32_t v) {
     bp[0xFE] = 0;
     uint32_t nv = (bp[reg] & ~mask) | (val & mask);
     // anything that changes render state, syncs or copies ends the batch
-    if (nv != bp[reg] || reg == 0x45 || reg == 0x47 || reg == 0x48 || reg == 0x52 || reg == 0x65) gx_flush();
+    if (nv != bp[reg] || reg == 0x45 || reg == 0x47 || reg == 0x48 || reg == 0x52 || reg == 0x64 || reg == 0x65 ||
+        reg == 0x66)
+        gx_flush();
     bp[reg] = nv;
     switch (reg) {
     case 0x20: case 0x21: n_scissor_changes++; break;
@@ -602,7 +604,14 @@ static void bp_write(uint32_t v) {
             }
             static int shot;
             char* dir = getenv("GX_SCREENSHOT_DIR");
-            if (dir && (st.frames % 60 == 0) && shot < 200) {
+            // GX_SCREENSHOT_EVERY=n frames (default 60), GX_SCREENSHOT_FROM=first frame
+            static int every = -1, from = 0;
+            if (every < 0) {
+                every = getenv("GX_SCREENSHOT_EVERY") ? atoi(getenv("GX_SCREENSHOT_EVERY")) : 60;
+                if (every < 1) every = 60;
+                from = getenv("GX_SCREENSHOT_FROM") ? atoi(getenv("GX_SCREENSHOT_FROM")) : 0;
+            }
+            if (dir && st.frames >= (unsigned long long)from && (st.frames % (unsigned)every == 0) && shot < 200) {
                 char path[512];
                 snprintf(path, sizeof(path), "%s/frame_%05llu.bmp", dir, st.frames);
                 gx_win_screenshot(path);
@@ -629,6 +638,9 @@ static void bp_write(uint32_t v) {
     }
     case 0xE0: case 0xE1: case 0xE2: case 0xE3: case 0xE4: case 0xE5: case 0xE6: case 0xE7:
         tev_reg_write(reg, val);
+        break;
+    case 0x66:  // texture cache invalidate (GXInvalidateTexAll): CPU changed texture memory
+        gx_tex_invalidate();
         break;
     case 0x65: {  // load TLUT: RAM (BP 0x64) -> TMEM
         uint32_t src = 0x80000000u | ((bp[0x64] & 0x1FFFFF) << 5);

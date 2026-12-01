@@ -34,7 +34,9 @@ static void palette(uint16_t c, int tlut_fmt, uint8_t* o) {
 }
 
 static int block_w(int fmt) { return (fmt == TF_I4 || fmt == TF_C4 || fmt == TF_CMPR) ? 8 : (fmt == TF_RGBA8 || fmt == TF_IA8 || fmt == TF_RGB565 || fmt == TF_RGB5A3 || fmt == TF_C14X2) ? 4 : 8; }
-static int block_h(int fmt) { return (fmt == TF_I4 || fmt == TF_C4 || fmt == TF_I8 || fmt == TF_IA4 || fmt == TF_C8 || fmt == TF_CMPR) ? 8 : 4; }
+// GX tile sizes: 8x8 for 4-bit formats (I4, C4, CMPR), 8x4 for 8-bit (I8, IA4, C8),
+// 4x4 for 16-bit (IA8, RGB565, RGB5A3, C14X2) and RGBA8 (two 4x4 planes).
+static int block_h(int fmt) { return (fmt == TF_I4 || fmt == TF_C4 || fmt == TF_CMPR) ? 8 : 4; }
 
 static void decode_cmpr_sub(const uint8_t* s, uint8_t* out, int stride, int x0, int y0, int w, int h) {
     uint16_t c0 = (uint16_t)(s[0] << 8 | s[1]), c1 = (uint16_t)(s[2] << 8 | s[3]);
