@@ -1,4 +1,4 @@
-﻿# Static recompiler (Gekko â†’ C)
+# Static recompiler (Gekko â†’ C)
 
 Goal: a native PC executable built from the user's own copy of the game.
 `ppc2c.py` translates every function of `main.dol` to C; a runtime replaces the
